@@ -1,0 +1,115 @@
+======================================================================
+INPUT PARCELS (unsorted)
+======================================================================
+P1    dest=11   w= 0.7kg prio=4 due=22h value=42
+P2    dest=2    w= 0.5kg prio=5 due= 5h value=69
+P3    dest=12   w= 2.1kg prio=1 due=18h value=16
+P4    dest=7    w= 0.4kg prio=1 due=15h value=19
+P5    dest=14   w= 0.5kg prio=2 due= 4h value=40
+P6    dest=18   w= 1.6kg prio=1 due=20h value=14
+P7    dest=4    w= 1.0kg prio=5 due= 3h value=71
+P8    dest=19   w= 2.1kg prio=4 due= 3h value=61
+P9    dest=8    w= 0.4kg prio=5 due= 6h value=68
+P10   dest=10   w= 1.6kg prio=2 due=19h value=25
+P11   dest=4    w= 2.1kg prio=3 due=19h value=35
+P12   dest=6    w= 0.6kg prio=5 due=20h value=54
+P13   dest=7    w= 1.4kg prio=1 due=19h value=15
+P14   dest=3    w= 2.1kg prio=1 due=21h value=13
+
+======================================================================
+PHASE 2a - SORTED (deadline asc, priority desc)
+======================================================================
+P7    dest=4    w= 1.0kg prio=5 due= 3h value=71
+P8    dest=19   w= 2.1kg prio=4 due= 3h value=61
+P5    dest=14   w= 0.5kg prio=2 due= 4h value=40
+P2    dest=2    w= 0.5kg prio=5 due= 5h value=69
+P9    dest=8    w= 0.4kg prio=5 due= 6h value=68
+P4    dest=7    w= 0.4kg prio=1 due=15h value=19
+P3    dest=12   w= 2.1kg prio=1 due=18h value=16
+P11   dest=4    w= 2.1kg prio=3 due=19h value=35
+P10   dest=10   w= 1.6kg prio=2 due=19h value=25
+P13   dest=7    w= 1.4kg prio=1 due=19h value=15
+P12   dest=6    w= 0.6kg prio=5 due=20h value=54
+P6    dest=18   w= 1.6kg prio=1 due=20h value=14
+P14   dest=3    w= 2.1kg prio=1 due=21h value=13
+P1    dest=11   w= 0.7kg prio=4 due=22h value=42
+
+======================================================================
+PHASE 2b - KNAPSACK DP (capacity 60 units)
+======================================================================
+dp[i][c]   c=0     c=10    c=20    c=30    c=40    c=50    c=60    
+i=0  none 0       0       0       0       0       0       0       
+i=1  P7   0       71      71      71      71      71      71      
+i=2  P8   0       71      71      71      132     132     132     
+i=3  P5   0       71      111     111     172     172     172     
+i=4  P2   0       109     180     180     201     241     241     
+i=5  P9   0       137     208     248     269     309     309     
+i=6  P4   0       137     208     267     269     328     328     
+i=7  P3   0       137     208     267     269     328     328     
+i=8  P11  0       137     208     267     269     328     328     
+i=9  P10  0       137     208     267     273     328     328     
+i=10 P13  0       137     208     267     273     328     328     
+i=11 P12  0       137     231     302     321     346     382     
+i=12 P6   0       137     231     302     321     346     382     
+i=13 P14  0       137     231     302     321     346     382     
+i=14 P1   0       137     231     302     344     363     405     
+
+Best value = 405; load = 58/60 units
+  packed: P7    dest=4    w= 1.0kg prio=5 due= 3h value=71
+  packed: P8    dest=19   w= 2.1kg prio=4 due= 3h value=61
+  packed: P5    dest=14   w= 0.5kg prio=2 due= 4h value=40
+  packed: P2    dest=2    w= 0.5kg prio=5 due= 5h value=69
+  packed: P9    dest=8    w= 0.4kg prio=5 due= 6h value=68
+  packed: P12   dest=6    w= 0.6kg prio=5 due=20h value=54
+  packed: P1    dest=11   w= 0.7kg prio=4 due=22h value=42
+
+======================================================================
+PHASE 3 - ROUTE (Dijkstra legs + nearest-neighbour TSP)
+======================================================================
+
+--- Trip 1: 7 parcels, load 58/60, value 405, starts at t=0.00h ---
+Stop order  : 0 (depot) -> 2 -> 4 -> 6 -> 8 -> 11 -> 14 -> 19 -> 0 (depot)
+  leg  0 -> 2    25.62 km   via [0, 2]
+  leg  2 -> 4     7.41 km   via [2, 4]
+  leg  4 -> 6    45.98 km   via [4, 6]
+  leg  6 -> 8    15.78 km   via [6, 8]
+  leg  8 -> 11   41.49 km   via [8, 11]
+  leg 11 -> 14   68.13 km   via [11, 14]
+  leg 14 -> 19  107.08 km   via [14, 18, 19]
+  leg 19 -> 0   133.61 km   via [19, 16, 12, 9, 5, 4, 0]
+Total route length: 445.10 km | returns at t=15.54h
+Full node path    : [0, 2, 4, 6, 8, 11, 14, 18, 19, 16, 12, 9, 5, 4, 0]
+  P7   -> node 4   ETA  1.20h (due 3h) on time
+  P8   -> node 19  ETA 10.98h (due 3h) LATE!
+  P5   -> node 14  ETA  7.31h (due 4h) LATE!
+  P2   -> node 2   ETA  0.85h (due 5h) on time
+  P9   -> node 8   ETA  3.46h (due 6h) on time
+  P12  -> node 6   ETA  2.83h (due 20h) on time
+  P1   -> node 11  ETA  4.94h (due 22h) on time
+
+--- Trip 2: 4 parcels, load 55/60, value 94, starts at t=15.54h ---
+Stop order  : 0 (depot) -> 4 -> 7 -> 10 -> 0 (depot)
+  leg  0 -> 4    29.10 km   via [0, 4]
+  leg  4 -> 7    77.75 km   via [4, 8, 7]
+  leg  7 -> 10   11.94 km   via [7, 10]
+  leg 10 -> 0   111.79 km   via [10, 7, 6, 2, 0]
+Total route length: 230.58 km | returns at t=23.52h
+Full node path    : [0, 4, 8, 7, 10, 7, 6, 2, 0]
+  P4   -> node 7   ETA 19.20h (due 15h) LATE!
+  P11  -> node 4   ETA 16.51h (due 19h) on time
+  P10  -> node 10  ETA 19.70h (due 19h) LATE!
+  P13  -> node 7   ETA 19.20h (due 19h) LATE!
+
+--- Trip 3: 3 parcels, load 58/60, value 43, starts at t=23.52h ---
+Stop order  : 0 (depot) -> 3 -> 12 -> 18 -> 0 (depot)
+  leg  0 -> 3    40.57 km   via [0, 2, 3]
+  leg  3 -> 12   57.20 km   via [3, 5, 9, 12]
+  leg 12 -> 18   47.23 km   via [12, 16, 18]
+  leg 18 -> 0   134.12 km   via [18, 16, 12, 9, 5, 4, 0]
+Total route length: 279.12 km | returns at t=33.13h
+Full node path    : [0, 2, 3, 5, 9, 12, 16, 18, 16, 12, 9, 5, 4, 0]
+  P3   -> node 12  ETA 26.88h (due 18h) LATE!
+  P6   -> node 18  ETA 28.56h (due 20h) LATE!
+  P14  -> node 3   ETA 24.88h (due 21h) LATE!
+
+Total distance, all trips: 954.80 km in 3 trips
